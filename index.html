@@ -1,4 +1,106 @@
+
 <!doctype html>
-<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MPTT | Site Induction</title><style>
-*{box-sizing:border-box}body{margin:0;background:#0b1e3b;color:#ffffff;font-family:Arial,sans-serif;min-height:100vh;display:grid;place-items:center;padding:24px 16px}main{width:min(100%,960px);text-align:center}img{width:180px;height:auto;border-radius:8px}h1{font-size:clamp(24px,4vw,36px);margin:20px 0 10px}p{line-height:1.5;color:#e0e8f4;margin:0 0 24px}video{display:block;width:100%;aspect-ratio:16/9;background:#050b15;border-radius:12px;border:1px solid #ffffff30;box-shadow:0 8px 30px #00000055}#error{margin:16px 0;color:#ffb4b4}footer{margin-top:24px;font-size:13px;color:#b9c9df}
-</style></head><body><main><img src="logo.png" alt="Midland Plant Training & Testing"><h1>Site Induction Video</h1><p>Please watch the full induction video before attending our training centre.</p><video controls playsinline preload="metadata" aria-label="MPTT site induction video" src="induction.mp4">Your browser does not support video playback.</video><p id="error" role="status" hidden>The video is currently unavailable. Please contact MPTT if the problem persists.</p><footer>Midland Plant Training &amp; Testing</footer></main><script>document.querySelector('video').addEventListener('error',()=>{document.getElementById('error').hidden=false;});</script></body></html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MPTT | Site Induction</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #0b1e3b;
+    color: #ffffff;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px 16px;
+}
+
+main {
+    width: min(100%, 960px);
+    text-align: center;
+}
+
+img {
+    width: 180px;
+    height: auto;
+    border-radius: 8px;
+}
+
+h1 {
+    font-size: clamp(24px, 4vw, 36px);
+    margin: 20px 0 10px;
+}
+
+p {
+    line-height: 1.5;
+    color: #e0e8f4;
+    margin: 0 0 24px;
+}
+
+video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16/9;
+    background: #050b15;
+    border-radius: 12px;
+    border: 1px solid #ffffff30;
+    box-shadow: 0 8px 30px #00000055;
+}
+
+#error {
+    margin: 16px 0;
+    color: #ffb4b4;
+}
+
+footer {
+    margin-top: 24px;
+    font-size: 13px;
+    color: #b9c9df;
+}
+</style>
+</head>
+
+<body>
+
+<main>
+
+    <img src="logo.png" alt="Midland Plant Training & Testing">
+
+    <h1>Site Induction Video</h1>
+
+    <p>Please watch the full induction video before attending our training centre.</p>
+
+    <video
+        controls
+        playsinline
+        preload="auto"
+        aria-label="MPTT site induction video"
+        src="induction.mp4">
+        Your browser does not support video playback.
+    </video>
+
+    <p id="error" role="status" hidden>
+        The video is currently unavailable. Please contact MPTT if the problem persists.
+    </p>
+
+    <footer>
+        Midland Plant Training &amp; Testing
+    </footer>
+
+</main>
+
+<script>
+document.querySelector('video').addEventListener('error', () => {
+    document.getElementById('error').hidden = false;
+});
+</script>
+
+</body>
+</html>
