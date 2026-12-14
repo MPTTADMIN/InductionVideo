@@ -159,6 +159,10 @@ footer {
     font-size: 14px;
 }
 
+#continue-button:hover {
+    background: #ffffff15;
+}
+
 /* Buffering indicator during playback */
 
 #buffering-overlay {
@@ -313,8 +317,13 @@ let bufferingTimer;
 let loadingInterval;
 let fallbackTimer;
 let continueTimer;
+let completionTimer;
+
+let displayedProgress = 0;
 
 const targetBuffer = 30;
+const maximumLoadingTime = 30000;
+const loadingStart = Date.now();
 
 // Remove the initial loading screen
 
@@ -327,13 +336,14 @@ function finishLoading() {
     clearInterval(loadingInterval);
     clearTimeout(fallbackTimer);
     clearTimeout(continueTimer);
+    clearTimeout(completionTimer);
 
     loadingScreen.classList.add('finished');
     loadingScreen.setAttribute('aria-hidden', 'true');
 
 }
 
-// Check how much video has buffered from the start
+// Check actual and estimated buffering progress
 
 function checkBuffer() {
 
@@ -344,8 +354,10 @@ function checkBuffer() {
     for (let i = 0; i < video.buffered.length; i++) {
 
         if (video.buffered.start(i) <= 0.1) {
+
             bufferedSeconds = video.buffered.end(i);
             break;
+
         }
 
     }
@@ -355,19 +367,79 @@ function checkBuffer() {
         ? Math.min(targetBuffer, video.duration)
         : targetBuffer;
 
-    const percentage = Math.min(
+    // Actual buffering percentage
+
+    const actualProgress = Math.min(
         100,
-        Math.floor((bufferedSeconds / requiredBuffer) * 100)
+        Math.floor(
+            (bufferedSeconds / requiredBuffer) * 100
+        )
     );
 
-    progressBar.style.width = percentage + '%';
-    loadingPercent.textContent = percentage + '%';
-    progressTrack.setAttribute('aria-valuenow', percentage);
+    // Estimated progress based on elapsed loading time
 
-    if (bufferedSeconds >= requiredBuffer &&
-        video.readyState >= 3) {
+    const elapsed = Date.now() - loadingStart;
 
-        finishLoading();
+    const estimatedProgress = Math.min(
+        90,
+        Math.floor(
+            (elapsed / maximumLoadingTime) * 90
+        )
+    );
+
+    // Check whether sufficient footage is available
+
+    const ready =
+        bufferedSeconds >= requiredBuffer &&
+        video.readyState >= 3;
+
+    // Keep the progress bar moving smoothly
+
+    displayedProgress = ready
+        ? 100
+        : Math.min(
+            99,
+            Math.max(
+                displayedProgress,
+                actualProgress,
+                estimatedProgress
+            )
+        );
+
+    progressBar.style.width =
+        displayedProgress + '%';
+
+    const isEstimated =
+        !ready && displayedProgress > actualProgress;
+
+    loadingPercent.textContent =
+        displayedProgress + '%' +
+        (isEstimated ? ' (estimated)' : '');
+
+    progressTrack.setAttribute(
+        'aria-valuenow',
+        displayedProgress
+    );
+
+    progressTrack.setAttribute(
+        'aria-valuetext',
+        isEstimated
+            ? displayedProgress + '% estimated loading progress'
+            : displayedProgress + '% initial buffer progress'
+    );
+
+    // Display 100% briefly before opening the video
+
+    if (ready && !completionTimer) {
+
+        loadingPercent.textContent = '100% - Ready';
+
+        clearTimeout(fallbackTimer);
+
+        completionTimer = setTimeout(
+            finishLoading,
+            500
+        );
 
     }
 
@@ -378,8 +450,10 @@ function checkBuffer() {
 loadingInterval = setInterval(checkBuffer, 250);
 
 video.addEventListener('progress', checkBuffer);
+video.addEventListener('loadedmetadata', checkBuffer);
 video.addEventListener('loadeddata', checkBuffer);
 video.addEventListener('canplay', checkBuffer);
+video.addEventListener('canplaythrough', checkBuffer);
 
 // Allow delegates to skip the loading screen
 
@@ -393,7 +467,10 @@ continueButton.addEventListener('click', finishLoading);
 
 // Prevent delegates becoming stuck on the loading screen
 
-fallbackTimer = setTimeout(finishLoading, 30000);
+fallbackTimer = setTimeout(
+    finishLoading,
+    maximumLoadingTime
+);
 
 // Show buffering indicator during playback
 
