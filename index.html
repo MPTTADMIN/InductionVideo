@@ -314,7 +314,7 @@ let loadingInterval;
 let fallbackTimer;
 let continueTimer;
 
-const targetBuffer = 10;
+const targetBuffer = 30;
 
 // Remove the initial loading screen
 
@@ -387,13 +387,13 @@ continueTimer = setTimeout(() => {
 
     continueButton.hidden = false;
 
-}, 5000);
+}, 10000);
 
 continueButton.addEventListener('click', finishLoading);
 
 // Prevent delegates becoming stuck on the loading screen
 
-fallbackTimer = setTimeout(finishLoading, 15000);
+fallbackTimer = setTimeout(finishLoading, 30000);
 
 // Show buffering indicator during playback
 
